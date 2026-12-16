@@ -1,8 +1,8 @@
-name: Assistant 1.6 Linux tests
+name: Assistant Linux tests
 
 on:
   push:
-    branches: [feat/1.6-assistant]
+    branches: [dev/assistant]
 
 permissions:
   contents: read
