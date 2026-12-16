@@ -21,6 +21,15 @@ from spectrochempy.utils.numutils import largest_power_of_2
 # ======================================================================================
 # Decorators
 # ======================================================================================
+def _validate_target_size(size, length, dim, operation):
+    if size is not None and size < length:
+        raise ValueError(
+            f"Requested {operation} size ({size}) is smaller than the input "
+            f"length ({length} points) on dimension {dim!r}. "
+            f"Use size >= {length} or explicitly slice the input first."
+        )
+
+
 def _zf_method(method):
     @functools.wraps(method)
     def wrapper(dataset, **kwargs):
@@ -28,6 +37,8 @@ def _zf_method(method):
         axis, dim = dataset.get_axis(**kwargs, negative_axis=True)
         resolved_axis = axis % dataset.ndim
         source_size = dataset.shape[resolved_axis]
+        if method.__name__ == "zf_size":
+            _validate_target_size(kwargs.get("size"), source_size, dim, "zero-fill")
         source_coord = dataset.coordset[dim]
         validation_coord = source_coord.copy()
         if hasattr(validation_coord, "_use_time_axis"):
@@ -73,7 +84,8 @@ def _zf_method(method):
         size = x.size
         inc = np.ptp(x._data) / (size - 1)
         x._data = np.arange(offset, offset + new._data.shape[-1] * inc, inc)
-        new.meta.td[-1] = x.size
+        if new.meta.td is not None:
+            new.meta.td[-1] = x.size
         result_size = new._data.shape[-1]
 
         if swapped:
@@ -182,7 +194,7 @@ def zf_size(dataset, size=None, mid=False, **kwargs):
     dataset : `NDDataset`
         Input dataset.
     size : int
-        Size of data after zero filling.
+        Target length, at least the input length on the selected dimension.
     mid : bool
         True to zero fill in the middle of data.
 

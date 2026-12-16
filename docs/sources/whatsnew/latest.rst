@@ -279,6 +279,11 @@ Additional changes in 1.5.0rc2
 Additional changes in 1.5.0rc3.dev
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+- In Jupyter, errors raised by SpectroChemPy now show the calling line and
+  message. Run ``%tb`` in the next cell for the full traceback. Set
+  ``scp.preferences.traceback_mode = "full"`` for detailed errors, or
+  ``"compact"`` to shorten errors in scripts too. The default is ``"auto"``.
+
 - Add ``stimulus_delay`` and ``spectrum_time_reference`` to ``PSD`` to set the
   origin of the demodulation phase at the onset of the stimulation (time from
   the stimulation to the first spectrum, and start, center or end of each
@@ -636,6 +641,10 @@ Additional changes in 1.5.0rc2
 
 Additional changes in 1.5.0rc3.dev
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Forward ``fft`` and ``zf_size`` report the requested and available lengths
+  before modifying the input when the target is too short. Zero filling
+  also accepts datasets without acquisition length metadata.
 
 - The MCR-ALS guide and API describe how closure rescales concentrations and
   how unimodality tolerance applies to neighbouring points (:pr:`2153`).
