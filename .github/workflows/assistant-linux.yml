@@ -1,0 +1,44 @@
+name: Assistant 1.6 Linux tests
+
+on:
+  push:
+    branches: [feat/1.6-assistant]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: ./.github/actions/verified-pip
+      - name: Install core and test dependencies
+        run: |
+          python -m pip install ".[test]"
+          python src/spectrochempy/data/setup.py
+      - name: Test core, FFT and exceptions
+        env:
+          MPLBACKEND: Agg
+        run: >-
+          python -m pytest -q -m "not network and not data"
+          tests/test_core/test_dataset
+          tests/test_core/test_units
+          tests/test_core/test_projects
+          tests/test_core/test_plotters
+          tests/test_processing/test_fft/test_ifft_size.py
+          tests/test_processing/test_fft/test_real_fft.py
+          tests/test_processing/test_fft/test_wrapper_options.py
+          tests/test_utils/test_exceptions.py
